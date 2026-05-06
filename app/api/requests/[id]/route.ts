@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getReqRunApiKey, getReqRunBaseUrl } from "@/lib/reqrun";
+import { getReqRunBaseUrl, getSignedReqRunHeaders } from "@/lib/reqrun";
 
 export const runtime = "nodejs";
 
@@ -7,9 +7,10 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
   try {
     const { id } = await context.params;
 
-    const response = await fetch(`${getReqRunBaseUrl()}/v1/requests/${id}`, {
+    const path = `/v1/requests/${id}`;
+    const response = await fetch(`${getReqRunBaseUrl()}${path}`, {
       headers: {
-        Authorization: `Bearer ${getReqRunApiKey()}`,
+        ...getSignedReqRunHeaders(path, "GET"),
       },
     });
 

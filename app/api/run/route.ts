@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getReqRunApiKey, getReqRunBaseUrl } from "@/lib/reqrun";
+import { getReqRunBaseUrl, getSignedReqRunHeaders } from "@/lib/reqrun";
 
 export const runtime = "nodejs";
 
@@ -21,21 +21,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const response = await fetch(`${getReqRunBaseUrl()}/v1/chat/completions`, {
+    const path = "/v1/chat/completions";
+    const payload = {
+      model: "gpt-5-nano",
+      messages: [
+        { role: "system", content: "Return concise, useful output." },
+        { role: "user", content: prompt },
+      ],
+      wait: body.wait === true,
+      idempotency_key: body.jobId?.trim() || `nextjs-${crypto.randomUUID()}`,
+    };
+    const bodyString = JSON.stringify(payload);
+
+    const response = await fetch(`${getReqRunBaseUrl()}${path}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${getReqRunApiKey()}`,
+        ...getSignedReqRunHeaders(path, "POST", bodyString),
       },
-      body: JSON.stringify({
-        model: "gpt-5-nano",
-        messages: [
-          { role: "system", content: "Return concise, useful output." },
-          { role: "user", content: prompt },
-        ],
-        wait: body.wait === true,
-        idempotency_key: body.jobId?.trim() || `nextjs-${crypto.randomUUID()}`,
-      }),
+      body: bodyString,
     });
 
     const payload = await response.json();

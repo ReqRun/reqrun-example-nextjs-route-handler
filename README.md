@@ -16,7 +16,7 @@ This repo does not contain ReqRun backend code. It is only a thin app-side integ
 ## Prerequisites
 
 - Node.js 20+
-- a ReqRun project API key from [https://app.reqrun.com](https://app.reqrun.com)
+- a ReqRun project API key and signing secret from [https://app.reqrun.com](https://app.reqrun.com)
 
 ## Setup
 
@@ -30,6 +30,7 @@ cp .env.example .env.local
 
 ```env
 REQRUN_API_KEY=REQRUN_LIVE_YOUR_PROJECT_KEY_HERE
+REQRUN_SIGNING_SECRET=REQRUN_SIGNING_SECRET_HERE
 REQRUN_BASE_URL=https://api.reqrun.com
 ```
 
@@ -64,6 +65,8 @@ The page sends your prompt to `/api/run`, which then sends this payload to ReqRu
 ```
 
 When ReqRun returns an async response, the page can then call `/api/requests/{id}` to fetch the durable status by request id.
+
+Hosted ReqRun keys use signed requests. Copy the signing secret at key creation time because it is shown once.
 
 ## ReqRun docs
 
