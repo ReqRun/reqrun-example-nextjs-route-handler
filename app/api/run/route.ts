@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     }
 
     const path = "/v1/chat/completions";
-    const payload = {
+    const reqRunPayload = {
       model: "gpt-5-nano",
       messages: [
         { role: "system", content: "Return concise, useful output." },
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
       wait: body.wait === true,
       idempotency_key: body.jobId?.trim() || `nextjs-${crypto.randomUUID()}`,
     };
-    const bodyString = JSON.stringify(payload);
+    const bodyString = JSON.stringify(reqRunPayload);
 
     const response = await fetch(`${getReqRunBaseUrl()}${path}`, {
       method: "POST",
@@ -42,8 +42,8 @@ export async function POST(request: NextRequest) {
       body: bodyString,
     });
 
-    const payload = await response.json();
-    return NextResponse.json(payload, { status: response.status });
+    const responsePayload = await response.json();
+    return NextResponse.json(responsePayload, { status: response.status });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(
